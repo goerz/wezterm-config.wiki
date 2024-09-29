@@ -21,14 +21,26 @@ Do Tabs have domains, or panes? Can I have two panes in the same tab that are in
 
 Detaching from a domain closes the tabs in that domain (but they persist and reappear when we re-attach to that domain)
 
-You can't "detach" from a workspace. So in that sense, a multiplexing domain actually corresponds more closely to a tmux session. Except we can't create domains without editing the config file (?). See [discussion #5581](https://github.com/wez/wezterm/discussions/5581).
+You can't "detach" from a workspace (only switch to a different workspace). So in that sense, a multiplexing domain actually corresponds more closely to a tmux session. Except we can't create domains without editing the config file (?). See [discussion #5581](https://github.com/wez/wezterm/discussions/5581).
 
 From [#1531](https://github.com/wez/wezterm/issues/1531): "Two or more workspaces may reference the same Pane". Is something that can actually be done? How?
 
 Attaching to a domain that does not exist yet creates a tab in that domain
 
+Being in multiple workspaces by launching multiple instances of WezTerm definitely works:
+
+```
+wezterm start --always-new-process --domain SSHMUX:workstation --workspace "second" --attach
+```
+
+connects to the "second" workspace on `workstation`.
+
 Here's a possible remote workflow:
 
-* connect to the SSHMUX domain for some particular workstation
-* Have two panes: One connected to a tmux session, one with a REPL
-* In the tmux session, use slime to send commands to the REPL in the other pane
+* connect to the SSH (not MUX) domain for some particular workstation
+* Inside that SSH pane, connect to a tmux session
+* In a second wezterm window, connect to the SSHMUX domain for the workstation
+* Open a REPL  in window connected to the multiplexer
+* Use vim-slime to send commands from inside the tmux session to a pane in the multiplexer
+
+This does not rely on the workspace feature, so it can all be managed in a single WezTerm instance.
